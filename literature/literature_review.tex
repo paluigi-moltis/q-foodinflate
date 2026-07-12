@@ -1,0 +1,87 @@
+% literature_review.tex
+% Draft Literature Review Section for Q-FoodInflatE
+% Compile with: pdflatex literature_review && biber literature_review && pdflatex literature_review && pdflatex literature_review
+% Requires: \usepackage[backend=biber,style=authoryear,sorting=nyt,maxcitenames=2]{biblatex}
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[backend=biber,style=authoryear,sorting=nyt,maxcitenames=2]{biblatex}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\addbibresource{../references/references.bib}
+
+\title{Literature Review: Quantum Reservoir Computing for Food Inflation Forecasting}
+\author{Q-FoodInflatE Project}
+\date{2026-07-10}
+
+\begin{document}
+\maketitle
+
+\section{Literature Review}
+\label{sec:litreview}
+
+\subsection{Reservoir Computing for Price Forecasting}
+\label{sec:rc_food}
+
+Reservoir computing (RC) has emerged as a promising approach for forecasting volatile, nonlinear time series with limited training data. The foundational echo state network (ESN) framework \parencite{jaeger2007esn} establishes that a fixed random reservoir with a trained linear readout can approximate complex dynamical systems without the prohibitive training costs of full recurrent neural networks. The key requirement---the echo state property---ensures that internal states gradually forget initial conditions, producing the fading memory essential for temporal learning.
+
+The most directly relevant precedent is \textcite{domingo2023food}, who applied five RC variants to forecast weekly prices of zucchini, aubergine, and tomato in southeast Spain (2013--2022). Their central finding was that decomposed reservoir computing (D-RC)---where the time series is decomposed via STL into trend, seasonality, and residual components, each modeled by a separate ensemble of ESNs---outperformed both LSTM and SARIMA. Critically, standard RC and next-generation RC (NG-RC; \textcite{gauthier2021ngrc}) did \emph{not} outperform benchmarks without decomposition. This result underscores that decomposition, not reservoir complexity, is the key driver of performance for small, volatile economic time series.
+
+The evaluation methodology in \textcite{domingo2023food} is particularly noteworthy: they introduced Market Direction Accuracy (MDA) as a complementary metric to mean absolute error (MAE), arguing that autocorrelated price series can achieve low error by simply copying the previous value. MDA measures whether the model correctly predicts the direction of price changes (up, down, or flat), providing a more economically meaningful assessment.
+
+\textcite{shahi2022chaotic} provide broader context, showing that classical RC is competitive with deep learning (RNN, LSTM) for chaotic time series at substantially lower computational cost, particularly when training data is limited. The connections between RC and classical statistical forecasting are explored by \textcite{jaurigue2022connecting}, who demonstrate that RC concepts can accelerate learning in traditional methods and vice versa.
+
+\subsection{Quantum Reservoir Computing}
+\label{sec:qrc}
+
+Quantum reservoir computing (QRC) extends the RC paradigm by replacing the classical random reservoir with a fixed quantum system. The comprehensive review by \textcite{mujal2021qrc} identifies three pillars of QRC: (i) quantum nonlinearity as a feature extractor, (ii) entanglement across qubits generating high-dimensional representations, and (iii) quantum memory for temporal processing. The typical architecture comprises an angle-encoding stage (mapping classical inputs to qubit rotations), a fixed quantum reservoir (e.g., a transverse-field Ising model), and a classical linear readout (ridge regression on measured expectation values).
+
+A critical architectural question concerns the source of nonlinearity in QRC. \textcite{govia2022nonlinear} proved that nonlinear input transformations are ubiquitous in QRC encoding schemes, implying that observed nonlinearity may originate from the encoding rather than the quantum dynamics themselves. However, \textcite{mujal2021nonlinearity} provide analytical evidence of genuine nonlinearity in both qubit and continuous-variable quantum reservoirs, suggesting that quantum dynamics do contribute beyond encoding effects. Disentangling these sources is essential for honestly attributing computational gains.
+
+The memory properties of QRC have been identified as a fundamental challenge. In a closed (unitary) quantum system, information does not decay---contradicting the RC requirement for fading memory. \textcite{cindrak2024memory} address this by proposing artificial memory restriction: periodically resetting the reservoir state with partial retention, which both enhances performance and solves the time-complexity problem. An alternative approach is memory augmentation: \textcite{settino2025memory} propose a hybrid architecture with explicit classical memory components alongside the quantum reservoir. \textcite{hamhoum2025mts} adopt yet another strategy, using separate ``injection qubits'' and ``memory qubits'' in a gate-based QRC for multivariate time series forecasting on NISQ hardware.
+
+The closest architectural precedent to the present project is \textcite{hamhoum2025mts}, who implemented gate-based QRC with a Trotterized nearest-neighbor transverse-field Ising evolution. On the Lorenz-63 and ENSO benchmarks, their method achieved parity with classical RC but was outperformed by NVAR and clustered ESN in some settings. Notably, on IBM Heron R2 hardware, device noise acted as an implicit regularizer, improving results---a finding consistent with \textcite{fry2023noise}, who demonstrated that quantum noise can be harnessed as a resource for chaotic time series prediction.
+
+The choice of reservoir Hamiltonian is informed by \textcite{martinezpena2021dynamical}, who showed that dynamical phase transitions (criticality) in quantum reservoirs are linked to enhanced computational performance, providing a principled criterion for parameter selection. \textcite{govia2021single} further demonstrated that even a single nonlinear quantum oscillator can serve as an effective reservoir, suggesting that large qubit counts are not necessarily required.
+
+The only existing application of QRC to financial time series is \textcite{li2026volatility}, who forecast realized volatility using quantum reservoirs. This very recent work (2026, 1 citation) establishes precedent but leaves the field of QRC for economic forecasting essentially unexplored.
+
+A notable connection exists between the classical and quantum RC literatures: \textcite{domingo2022optimal}, who provides criteria for optimal NISQ-era quantum reservoirs, shares its first author with \textcite{domingo2023food}, the classical RC food price study. This suggests the research group possesses both the domain expertise and quantum methodology to pursue QRC for food prices.
+
+\subsection{Quantum Advantage: Framing and Limitations}
+\label{sec:qml_theory}
+
+The question of whether quantum advantage should be the primary goal of quantum machine learning is examined by \textcite{schuld2022advantage}, who argue that quantum models may offer value through different inductive biases or interpretability rather than raw accuracy gains. \textcite{huang2021bounds} establish information-theoretic bounds showing that quantum advantage depends on data structure and problem class. These works suggest that the project should not pursue accuracy gains alone, but also investigate what QRC does \emph{differently}---for instance, whether entanglement captures cross-series dependencies that classical reservoirs cannot.
+
+For the originally proposed QAOA reconciliation step, the literature reveals significant limitations. \textcite{mcclean2018barren} identified barren plateaus---exponentially flat optimization landscapes---as a fundamental obstacle for variational quantum algorithms. \textcite{muller2025qaoa} document specific limitations of QAOA for constraint-satisfaction problems. These findings, combined with the existence of classical MinT reconciliation \parencite{wickramasuriya2018mint} as a provably optimal, computationally inexpensive alternative, justify the decision to pursue classical methods for hierarchical reconciliation.
+
+\subsection{Food Inflation and Climate-Price Transmission}
+\label{sec:food_climate}
+
+The empirical literature establishes climate as a structural driver of food inflation. \textcite{algieri2025drivers} identify climate change alongside macroeconomic factors, speculation, and geopolitical conflict as evolving drivers of food inflation, arguing that the driver structure has changed fundamentally since 2020. \textcite{brown2015weather} provide empirical evidence for weather shock transmission to domestic food prices, showing that international price shocks amplify domestic weather effects. \textcite{letta2021weather} examine the behavioral channel, demonstrating that weather shocks affect food prices through traders' expectations---a mechanism suggesting nonlinear, lagged effects that quantum reservoirs may be well-suited to capture.
+
+For Italy specifically, \textcite{benedetti2025italy} analyzes food inflation dynamics using open data, while \textcite{favero2004italian} provides the only large-scale Italian inflation forecasting study (now outdated, from 2004). \textcite{solomou2004weather} provide long-run historical evidence (1870--1913) for the climate-price relationship in European agriculture.
+
+The frequency mismatch between high-frequency climate data and monthly inflation targets is addressed by \textcite{soybilgen2023nowcasting}, who nowcast Turkish food inflation using daily online prices via a MIDAS approach, and by \textcite{powell2017webscraped}, who establish methodology for daily-to-monthly alignment in CPI forecasting.
+
+\subsection{Machine Learning Benchmarks for Inflation}
+\label{sec:ml_inflation}
+
+The benchmark study by \textcite{medeiros2019inflation} demonstrates that ML methods (LASSO, random forests, neural networks) outperform traditional models for inflation forecasting in data-rich environments. However, \textcite{zeng2023transformers} provide a critical cautionary result: a simple linear model (DLinear) outperforms transformers on many time-series benchmarks, demonstrating that model complexity does not guarantee superior performance. This finding mandates the inclusion of simple baselines (AR(1), DLinear) alongside more sophisticated methods.
+
+For hierarchical reconciliation, \textcite{wickramasuriya2018mint} establish MinT (trace minimization) as the state-of-the-art method: a closed-form, provably optimal solution under Gaussian assumptions. \textcite{athanasopoulos2017temporal} extend this to temporal hierarchies, and \textcite{difonzo2021crosstemporal} combine cross-sectional and temporal reconciliation. These methods will serve as the classical reconciliation baseline.
+
+\subsection{Climate Data Infrastructure}
+\label{sec:climate_data}
+
+The ERA5-Land reanalysis dataset provides daily, high-resolution (0.1°) meteorological variables including soil moisture, surface temperature, and precipitation. \textcite{xue2024drought} demonstrate its application to Italian agricultural drought analysis, using CORINE Land Cover data for crop-weighted spatial aggregation---an approach directly applicable to the present project. The European Severe Weather Database (ESWD; \textcite{dotzek2008eswd}) provides records of explicit catastrophic events (hail, wind, heavy precipitation) for the European domain.
+
+\printbibliography
+
+\end{document}
